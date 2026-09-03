@@ -1,45 +1,60 @@
-# Vinod M - Data Analyst & AI Engineer portfolio (Mysuru, Karnataka)
+# AI-Assisted Material Inward Intelligence
 
-Welcome to the professional portfolio of **Vinod M**, a Data Analyst and AI Engineer based in Mysuru, Karnataka, India. This repository serves as a centralized hub for data science, analytics, and applied AI projects focused on delivering measurable business impact.
+A focused proof-of-concept exploring an electronics-manufacturing material-inward workflow: capture an incoming label, extract structured information, match it to internal material data, validate it against purchase-order context, and create a traceable digital material record.
 
-## 📈 Professional Overview
-- **Role:** Data Analyst | Aspiring AI Engineer
-- **Location:** Mysuru, Karnataka, India
-- **Core Expertise:** SQL Analytics, Python for Data Science, Power BI Dashboards, Applied AI (NLP & Computer Vision)
-- **Education:** MCA Graduate
-- **Portfolio Website:** [vinod-ai.me](https://www.vinod-ai.me/)
+> This is an independent PoC aligned with the publicly visible manufacturing material-inward / traceability problem space. It is not Mysoreminds' internal implementation and does not use customer data.
 
----
+## Scope
 
-## 🛠️ Technical Skills & SEO Keywords
-**Data Analytics:** SQL (PostgreSQL, MySQL), Python (Pandas, NumPy), Excel (Advanced Formulas), Power BI, Tableau, ETL Pipelines.
-**Artificial Intelligence (AI):** Machine Learning, Scikit-learn, Transformers, NLP (spaCy), Computer Vision (OpenCV), Object Detection, OCR Pipelines.
-**Web Engineering:** Next.js, Astro, TypeScript, FastAPI, REST APIs, Git/GitHub.
-**Database Management:** Firebase, Supabase, MongoDB, SQL Database Design.
+Image upload -> preprocessing -> OCR -> field extraction -> normalization -> material matching -> PO validation -> confidence -> human review -> UID -> traceability record.
 
----
+## Stack
 
-## 🚀 Key Projects (SEO Focused)
-### [AI Financial Dashboard](https://aifinancialdashboard.streamlit.app/)
-A comprehensive financial tracking system built with Python and Streamlit to analyze personal and business transactions using AI-driven insights.
+- Streamlit: operator UI
+- FastAPI: backend API
+- OpenCV: image preprocessing
+- Tesseract OCR adapter: image OCR when available
+- Rule-based extraction + RapidFuzz: deterministic extraction/matching for PoC reliability
+- SQLAlchemy: persistence layer
+- SQLite by default; PostgreSQL-ready via `DATABASE_URL`
 
-### [AI Document Intelligence Engine](https://github.com/Vinodvinum/Vinod-M-AI-Engineer)
-A full-stack platform for structured data extraction from invoices and legal documents using LLMs (DeepSeek) and OCR technology.
+## Run locally
 
-### [MediSense AI - Healthcare Chatbot](https://github.com/Vinodvinum/Vinod-M-AI-Engineer)
-A healthcare guidance tool using NLP to analyze symptoms and provide medical insights, specifically optimized for the Mysuru hospital ecosystem.
+```bash
+python -m venv .venv
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+# macOS/Linux
+# source .venv/bin/activate
+pip install -r requirements.txt
+```
 
----
+Start the API:
 
-## 📐 Research & Publications
-**IJIRCCE Publication:** "Computer Vision Pipeline for Object Detection and Tracking with Speed Estimation". 
-*Keywords: Computer Vision, Object Detection, Speed Estimation, Python AI.*
+```bash
+uvicorn app.main:app --reload --port 8000
+```
 
----
+Start the UI in another terminal:
 
-## 📫 Contact & Connect
-- **LinkedIn:** [Vinod M - LinkedIn Profile](https://www.linkedin.com/in/vinod-m-b830061ba)
-- **Email:** sanatanivinodmnayak@gmail.com
-- **Website:** [www.vinod-ai.me](https://www.vinod-ai.me/)
+```bash
+streamlit run app/ui/streamlit_app.py
+```
 
-*Data Analyst Mysuru | AI Engineer Karnataka | SQL Python Analyst | Power BI Specialist*
+## API
+
+- `GET /health`
+- `POST /demo/seed`
+- `POST /inward/process`
+- `GET /materials`
+- `GET /purchase-orders`
+- `GET /receipts`
+- `GET /receipts/{uid}`
+
+## Engineering principles
+
+- AI/OCR produces candidate information; it does not silently override manufacturing master data.
+- Business validation is deterministic and auditable.
+- Low-confidence or ambiguous cases are routed to human review.
+- Demo data is synthetic.
+- No real ERP/MES, machine, PLC, or customer integration is claimed.
